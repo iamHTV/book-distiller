@@ -1,157 +1,181 @@
-# SIEVE — Book Knowledge Distillation Framework
+# Book Distiller
 
-<div align="center">
+**English** | [Tiếng Việt](README.vi.md)
 
-### Chưng cất kiến thức từ sách, giữ 85-92% thông tin
+Book Distiller is a skill for AI agents that turns a non-fiction book into layered notes: a short summary, chapter summaries, detailed extracts and a map of how the ideas connect. It follows a method called SIEVE. There is no program to run. The repository contains instructions and templates that an agent reads and follows, and you can also follow them by hand.
 
-[![Framework: SIEVE](https://img.shields.io/badge/Framework-SIEVE-2ea44f.svg)](./sieve-book-distillation/SKILL.md)
-[![Compression: 90%](https://img.shields.io/badge/Compression-90%25-blue.svg)](./sieve-book-distillation/references/00-overview.md)
-[![Retention: 85-92%](https://img.shields.io/badge/Retention-85--92%25-green.svg)](./sieve-book-distillation/references/03-phase3-validate.md)
+It is for people who want to understand what a book says in more depth than a one-page summary, but do not have time to read all of it. It is not meant for fiction, book reviews or very short summaries.
 
-</div>
+> **Status:** version 1.0.0, a working prototype. It has not yet been tested on a full real book, so the figures on this page are design targets, not measured results.
 
-## Tại sao làm cái này?
+## The problem it solves
 
-Bạn đọc sách nhưng không có thời gian. Bạn muốn **hiểu sách đầy đủ** mà không miss thông tin quan trọng.
+When you summarize a book, you cannot easily tell what you left out. A single reading pass tends to keep the main claims and lose the data, the stories, the conditions and the author's own warnings.
 
-Các framework hiện tại:
+SIEVE deals with this in three ways:
 
-| Framework | Vấn đề |
-|-----------|--------|
-| **Tóm tắt thông thường** | Nén 98%, mất 70-80% thông tin |
-| **Progressive Summarization** | Không có cơ chế chống miss, dễ bỏ sót |
+- It reads each chapter from five different angles.
+- It checks the extracts against the original text and fills the gaps it finds.
+- It writes the result in four layers, so you choose how deep to go.
 
-**SIEVE** giải quyết bằng cách:
-1. **5 extractor song song** — 5 góc nhìn khác nhau, giảm blind spot
-2. **Teacher-Student loop** — Dùng output hỏi lại sách gốc, tìm chỗ miss
-3. **4-tier output** — Đọc tầng nào hiểu tầng đó, muốn sâu thì đọc tầng dưới
+## How it works
 
-## SIEVE là gì?
+SIEVE takes its name from its five phases: Structure, Iterative Extract, Validate, Encode and Verify.
 
-**S**tructure → **I**terative Extract → **V**alidate (Teacher-Student) → **E**ncode → **V**erify
-
-```
-Input: Sách 500 trang
-         │
-         ▼
-Phase 1: Structure      → Book Map + Backbone + Glossary
-Phase 2: Extract        → 5 extractors × N chapters
-Phase 3: Validate       → Teacher-Student loop (2-3 rounds)
-Phase 4: Encode         → 4-tier output (~50 pages)
-Phase 5: Verify         → Quality gate + user review
-         │
-         ▼
-Output: ~50 trang (nén 90%, giữ 85-92%)
+```mermaid
+flowchart TD
+    A[Book: PDF, EPUB or TXT] --> B[Structure]
+    B --> C[Extract]
+    C --> D[Validate]
+    D -->|gaps found| C
+    D --> E[Encode]
+    E --> F[Verify]
+    F --> G[Four layers of notes]
 ```
 
-## Output 4 tầng
+| Phase | What happens | Details |
+|---|---|---|
+| 1. Structure | Map the chapters, the main argument and the key terms | [Phase 1](sieve-book-distillation/references/01-phase1-structure.md) |
+| 2. Extract | Read each chapter with five extractors | [Phase 2](sieve-book-distillation/references/02-phase2-extract.md) |
+| 3. Validate | Question the extracts against the book, at least two rounds | [Phase 3](sieve-book-distillation/references/03-phase3-validate.md) |
+| 4. Encode | Write the four layers | [Phase 4](sieve-book-distillation/references/04-phase4-encode.md) |
+| 5. Verify | Run the quality checklist and ask you to review the summary | [Phase 5](sieve-book-distillation/references/05-phase5-verify.md) |
 
-```
-Tầng 1: Executive Summary     (2-3 trang)  → Đọc 15 phút → Hiểu 50%
-Tầng 2: Chapter Summaries     (10-15 trang) → Đọc 1 giờ   → Hiểu 75%
-Tầng 3: Detailed Extracts     (20-30 trang) → Đọc 2-3 giờ → Hiểu 90%
-Tầng 4: Knowledge Graph       (5-10 trang)  → Tra cứu     → Hiểu liên kết
-```
+**The five extractors**
 
-## Tại sao giữ được 85-92%?
+| Extractor | Looks for |
+|---|---|
+| Argument | Claims, evidence, reasoning and conditions |
+| Data | Numbers, statistics and studies |
+| Narrative | Case studies and stories, with their outcome and lesson |
+| Concept | Definitions, frameworks and principles |
+| Contrarian | Limits, exceptions, warnings and counter-arguments |
 
-### 5 Extractor (giảm blind spot)
+**The validation loop.** The extracts act as the "student" and the book as the "teacher". The agent writes questions based on the extracts, looks up the answers in the book, records what was missing or wrong, and corrects the extracts. The method asks for at least two rounds and a completeness score of 85% or more before moving on. The agent works out this score itself from the gaps it finds.
 
-| Extractor | Tìm gì | Tại sao cần |
-|-----------|--------|-------------|
-| **Argument** | Luận điểm + evidence + counter | Giữ logic của sách |
-| **Data** | Số liệu, thống kê, research | Giữ bằng chứng cứng |
-| **Narrative** | Case study, stories, examples | Giữ minh họa thực tế |
-| **Concept** | Định nghĩa, thuật ngữ, framework | Giữ ngôn ngữ riêng |
-| **Contrarian** | Phản bác, giới hạn, warnings | Giữ sắc thái |
+## Requirements
 
-### Teacher-Student Loop (chống miss)
+- An AI agent that can read skill files, open your book file and write files, such as Claude Code.
+- The book as a PDF, EPUB or TXT file that your agent can read. The method does not allow working from the model's memory of the book.
+- Enough usage allowance for a long task. A full run reads the book and then goes back to it several times.
 
-```
-Student: "Tôi nghĩ sách nói A, B, C"
-Teacher: "Đúng, nhưng bạn miss D và E, và A cần điều kiện F"
-Student: "Cảm ơn, tôi bổ sung D, E, F"
-Teacher: "Bây giờ bạn miss G (nhỏ hơn)"
-→ Lặp 2-3 vòng cho đến khi gap rất nhỏ
-```
+## Installation
 
-Đây là **innovation chính** của SIEVE.
+### Option 1: copy the folder
 
-## So sánh với alternatives
+This example installs the skill for Claude Code. For another agent, use its own skills folder.
 
-| Framework | Mục đích | Nén | Giữ lại | Output |
-|-----------|----------|-----|---------|--------|
-| **SIEVE** | Hiểu sách | 90% | 85-92% | 50 trang layered |
-| **Progressive Summarization** | Ghi chú cá nhân | 80% | 60-70% | Highlight layers |
-| **Tóm tắt thông thường** | Overview nhanh | 98% | 20-30% | 2-3 trang |
-
-## Repo Structure
-
-```
-distillation-book/
-├── README.md                   # Documentation (Vietnamese)
-├── README.en.md                # Documentation (English)
-├── docs/                       # Core ideas, origin story, research
-│   ├── core-ideas.md           # Triết lý & nguyên tắc
-│   ├── origin-story.md         # Lịch sử phát triển
-│   └── research-notes.md       # Nghiên cứu & cải tiến
-├── sieve-book-distillation/    # Skill folder
-│   ├── SKILL.md                # Skill definition
-│   ├── references/             # Methodology docs (loaded as needed)
-│   │   ├── 00-overview.md
-│   │   ├── 01-phase1-structure.md
-│   │   ├── 02-phase2-extract.md
-│   │   ├── 03-phase3-validate.md
-│   │   ├── 04-phase4-encode.md
-│   │   └── 05-phase5-verify.md
-│   └── assets/                 # Output templates
-│       ├── EXECUTIVE-SUMMARY.md.template
-│       ├── CHAPTER-SUMMARY.md.template
-│       ├── DETAILED-EXTRACT.md.template
-│       └── KNOWLEDGE-GRAPH.md.template
-└── .gitignore
-```
-
-## Sử dụng
-
-### Cách 1: Dùng như AI Skill
-
-Cài đặt qua skillshare:
 ```bash
-skillshare install iamHTV/distillation-book --all
+git clone https://github.com/iamHTV/book-distiller.git
+mkdir -p ~/.claude/skills
+cp -r book-distiller/sieve-book-distillation ~/.claude/skills/
+```
+
+On Windows PowerShell:
+
+```powershell
+git clone https://github.com/iamHTV/book-distiller.git
+New-Item -ItemType Directory -Force "$HOME\.claude\skills"
+Copy-Item -Recurse book-distiller\sieve-book-distillation "$HOME\.claude\skills\"
+```
+
+### Option 2: use skillshare
+
+[skillshare](https://github.com/runkids/skillshare) is a separate tool that syncs skills between agents. With it installed and set up:
+
+```bash
+skillshare install iamHTV/book-distiller --all
 skillshare sync
 ```
 
-Sau đó nói với AI agent:
-> "Tóm tắt cuốn [tên sách] cho tôi, dùng SIEVE framework"
+## Quick start
 
-### Cách 2: Đọc methodology và tự làm
+1. Put the book file somewhere your agent can read.
+2. Ask for it by name:
 
-1. Đọc `sieve-book-distillation/references/00-overview.md` để hiểu flow
-2. Đọc từng phase (01 → 05) để hiểu chi tiết
-3. Dùng templates trong `sieve-book-distillation/assets/` để tạo output
+   > Distill this book with SIEVE: path/to/book.pdf
 
-## Thời gian ước tính
+3. Confirm the title, author, year and level of detail when the agent asks.
+4. Review the executive summary at the end. The method requires your check before the work counts as finished.
 
-| Sách | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Tổng |
-|------|---------|---------|---------|---------|---------|------|
-| 200 trang | 10 phút | 20 phút | 15 phút | 10 phút | 5 phút | ~1 giờ |
-| 500 trang | 15 phút | 40 phút | 30 phút | 15 phút | 10 phút | ~2 giờ |
-| 1000 trang | 25 phút | 60 phút | 45 phút | 20 phút | 15 phút | ~3 giờ |
+## Usage
 
-## Contributing
+**Choose a level of detail.** The targets below are for a 500-page book.
 
-Framework đang được phát triển. Các phần cần cải thiện:
-- [ ] Extractor prompts chi tiết (cho AI agent)
-- [ ] Ví dụ output thực tế
-- [ ] Auto-generate questions cho Teacher-Student loop
-- [ ] Completeness scoring algorithm
+| Level | What you get | Target length |
+|---|---|---|
+| `full` (default) | All four layers | about 50 pages |
+| `compact` | Main arguments and key data | about 25 pages |
+| `summary` | Executive summary and chapter summaries only | about 15 pages |
 
-## License
+**Example requests:**
 
-MIT
+> Distill path/to/book.epub with SIEVE, compact level.
 
-## Liên hệ
+> Phân tích sách path/to/book.pdf giúp tôi, ưu tiên chương 3 và chương 5.
 
-- GitHub: [iamHTV](https://github.com/iamHTV)
-- Repo: [distillation-book](https://github.com/iamHTV/distillation-book)
+The second example asks the agent to analyze a book and give priority to chapters 3 and 5.
+
+**Follow the method by hand.** Start with the [overview](sieve-book-distillation/references/00-overview.md), work through phases 1 to 5, and fill in the [templates](sieve-book-distillation/assets/).
+
+## Output
+
+The agent is told to write its results to `books/<book-name>/`:
+
+```text
+books/<book-name>/
+├── META.md                       # book details and quality figures
+├── TIER-1-EXECUTIVE-SUMMARY.md
+├── TIER-2-CHAPTER-SUMMARIES/
+├── TIER-3-DETAILED-EXTRACTS/
+├── TIER-4-KNOWLEDGE-GRAPH/       # Mermaid graph, cross-references, contradictions
+├── validation/                   # questions, answers and gaps from phase 3
+└── raw-extracts/                 # phase 2 output
+```
+
+| Layer | Target length | Target reading time | Use it to |
+|---|---|---|---|
+| 1. Executive summary | 2 to 3 pages | 15 minutes | Get the main message |
+| 2. Chapter summaries | 10 to 15 pages | 1 hour | Follow the argument chapter by chapter |
+| 3. Detailed extracts | 20 to 30 pages | 2 to 3 hours | Check data, stories and quotes |
+| 4. Knowledge graph | 5 to 10 pages | As needed | See how ideas support or contradict each other |
+
+In total, the design aims to cut a book's length by about 90% while keeping 85 to 92% of its useful information. Neither figure has been measured yet.
+
+## Folder structure
+
+```text
+book-distiller/
+├── README.md                     # English
+├── README.vi.md                  # Vietnamese
+├── docs/
+│   ├── core-ideas.md             # principles behind the method
+│   ├── origin-story.md           # how it was developed
+│   └── research-notes.md         # open questions and planned work
+└── sieve-book-distillation/      # the skill: install this folder
+    ├── SKILL.md                  # entry point for the agent
+    ├── references/               # one guide per phase, plus an overview
+    └── assets/                   # four output templates
+```
+
+## Limitations
+
+- **Not yet tested on a full book.** The repository has no sample output. See the [research notes](docs/research-notes.md) for the test plan.
+- **The agent grades its own work.** The completeness score depends on the questions the agent thinks to ask, so a high score does not prove that nothing was missed.
+- **Results depend on the agent and model.** The skill is a set of instructions, and no code enforces them.
+- **Text only.** Charts and diagrams are not covered, and a scanned book must be converted to text first.
+- **The skill, templates and background documents are in Vietnamese.** If you want notes in another language, say so in your request.
+
+Notes can contain quotes from the book. Use books you have the right to use, and take care before publishing the output.
+
+## Credits
+
+Created by [iamHTV](https://github.com/iamHTV). The method draws on:
+
+- [cangjie-skill](https://github.com/kangarooking/cangjie-skill) and its RIA-TV++ pipeline, which was the starting point for the five extractors
+- *How to Read a Book* by Mortimer Adler, for analyzing a book's structure
+- Progressive Summarization by Tiago Forte, for layered notes
+- Niklas Luhmann's Zettelkasten, for linking ideas
+- Knowledge distillation in machine learning, for the teacher and student idea
+
+Suggestions and test results on real books are welcome in the [issue tracker](https://github.com/iamHTV/book-distiller/issues).

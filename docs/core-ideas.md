@@ -1,5 +1,7 @@
 # SIEVE — Cốt lõi & Triết lý
 
+> Các con số về độ nén, tỷ lệ thông tin giữ lại, mức hiểu và thời gian đọc trong tài liệu này là mục tiêu thiết kế hoặc ước lượng, chưa được đo trên sách thật. Xem [ghi chú nghiên cứu](research-notes.md).
+
 ## Tại sao SIEVE tồn tại?
 
 ### Bài toán gốc
