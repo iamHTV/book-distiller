@@ -84,7 +84,7 @@ Tổng hợp tất cả thảo luận thành framework hoàn chỉnh:
 
 ### Bước 6: Triển khai
 
-- Tạo GitHub repo: `distillation-book`
+- Tạo GitHub repo: `distillation-book` (nay là `book-distiller`)
 - Viết SKILL.md, methodology, templates
 - Cài vào skillshare
 - Tạo README (Vietnamese + English)
